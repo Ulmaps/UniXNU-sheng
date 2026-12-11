@@ -63,8 +63,8 @@ jobs:
       - name: Check out firmware sources
         uses: actions/checkout@v4
         with:
-          repository: UniXNU/uefi-sheng
-          ref: 4e782bdcb040f3e5b1754b7f11f28a75e1a98871
+          repository: lvmixj/uefi-sheng
+          ref: addfb9e4ca0ae96720cf3ebbe5a0247a77849e48
           path: uefi-sheng
           submodules: false
       - uses: actions/setup-python@v5
@@ -207,6 +207,13 @@ jobs:
         id: build-images
         working-directory: device
         run: scripts/package.sh --os macos-27 --uefi ../uefi-sheng
+      - name: Upload firmware image only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uefi-sheng-12g
+          path: uefi-sheng/Build/shengPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd
+          retention-days: 14
       - name: Publish shader inventory
         if: always()
         uses: actions/upload-artifact@v4
@@ -247,6 +254,7 @@ jobs:
             zstd -T0 -3 --sparse "$target/userdata/userdata-root.img" -o artifacts/userdata-root.img.zst
           fi
       - uses: actions/upload-artifact@v4
+        if: ${{ false }}
         with:
           name: sheng-macos-27
           path: artifacts/
