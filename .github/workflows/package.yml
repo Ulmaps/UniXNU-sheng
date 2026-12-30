@@ -361,6 +361,10 @@ jobs:
             --unixnu ../UniXNU
             --uefi ../uefi-sheng
           )
+          # Force QcaBluetooth module resolution to our patched checkout (priority #1, symlinked into tree/drivers).
+          args+=("--local-module" "driver:QcaBluetooth=$GITHUB_WORKSPACE/device/drivers/QcaBluetooth")
+          echo "Using local QcaBluetooth module: $GITHUB_WORKSPACE/device/drivers/QcaBluetooth"
+          grep -c "QBT_LE_DLE_FALLBACK_NS" "$GITHUB_WORKSPACE/device/drivers/QcaBluetooth/src/qbt_core.c"
           if [ "$USES_SEED" = true ] && [ "$INIT_DATA" = true ]; then
             args+=(--init-data)
           fi
