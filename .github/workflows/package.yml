@@ -190,6 +190,11 @@ jobs:
           path: uefi-sheng
           submodules: false
 
+      - uses: actions/checkout@v4
+        with:
+          repository: UniXNU/NativeTouchID
+          ref: efd6177d0dc3057c9be8e8e601cdad8f61c10648
+          path: device/drivers/NativeTouchID
       - name: select Xcode
         run: |
           XCODE_DEV=""
