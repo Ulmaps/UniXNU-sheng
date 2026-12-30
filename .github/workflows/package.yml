@@ -324,6 +324,18 @@ jobs:
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
 
+      - name: apply ble dle fallback patch
+        run: |
+          set -euo pipefail
+          echo "3c1b8d55ee067ba627366e2e7cf64a02311d3294975a54c5cc36ff6f08b2caea  $GITHUB_WORKSPACE/qbt_core_patched.c" | shasum -a 256 -c -
+          echo "d363839502232cdb5f88f790f87f1c295b0a52a722ec91cb41bc732a4ee1c704  $GITHUB_WORKSPACE/qbt_internal_patched.h" | shasum -a 256 -c -
+          ls -la device/drivers/QcaBluetooth/src/qbt_core.c device/drivers/QcaBluetooth/src/qbt_internal.h
+          cp "$GITHUB_WORKSPACE/qbt_core_patched.c" device/drivers/QcaBluetooth/src/qbt_core.c
+          cp "$GITHUB_WORKSPACE/qbt_internal_patched.h" device/drivers/QcaBluetooth/src/qbt_internal.h
+          cd device/drivers/QcaBluetooth
+          shasum -a 256 src/qbt_core.c src/qbt_internal.h
+          git diff --stat
+
       - name: package
         working-directory: device
         env:
