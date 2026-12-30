@@ -365,9 +365,11 @@ jobs:
           args+=("--local-module" "driver:QcaBluetooth=$GITHUB_WORKSPACE/device/drivers/QcaBluetooth")
           echo "Using local QcaBluetooth module: $GITHUB_WORKSPACE/device/drivers/QcaBluetooth"
           grep -c "QBT_LE_DLE_FALLBACK_NS" "$GITHUB_WORKSPACE/device/drivers/QcaBluetooth/src/qbt_core.c"
-          if [ "$USES_SEED" = true ] && [ "$INIT_DATA" = true ]; then
-            args+=(--init-data)
-          fi
+          # NEVER create a new Data seed for an existing installation:
+          # bind directly to the preserved original Data seed (UUID E95B4256-91C2-48B8-B513-FCB675C7B952)
+          args+=("--data-ramdisk" "$GITHUB_WORKSPACE/data_seed_orig.img")
+          echo "Binding kernel to original Data seed: $GITHUB_WORKSPACE/data_seed_orig.img"
+          echo "06dcf8a4e12c29adc42ddf834b12c58285133b5f0f90396c43db2e5cd85bc587  $GITHUB_WORKSPACE/data_seed_orig.img" | shasum -a 256 -c -
           scripts/package.sh "${args[@]}"
 
       - uses: actions/cache/save@v4
@@ -388,6 +390,33 @@ jobs:
             ${{ steps.refs.outputs.work_dir }}/runtime/data.dbr
             ${{ steps.refs.outputs.work_dir }}/runtime/inputs.json
 
+      - name: verify data uuid binding matches tablet installation
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, json, pathlib, sys
+          want = 'E95B4256-91C2-48B8-B513-FCB675C7B952'
+          manifests = sorted(glob.glob('UniXNU/out/sheng/*/*/package.manifest.json'))
+          assert manifests, 'package.manifest.json not found'
+          m = json.loads(pathlib.Path(manifests[0]).read_text())
+          got = m.get('runtime', {}).get('data_volume_uuid')
+          print('Built data_volume_uuid:', got)
+          assert got == want, f'data_volume_uuid mismatch: {got} != {want}'
+          kfiles = list(pathlib.Path(manifests[0]).parent.glob('payload_files_check'))
+          payload_dir = pathlib.Path(manifests[0]).parent
+          # find sealed kernel.macho anywhere in output dir
+          ks = list(payload_dir.rglob('kernel.macho'))
+          print('kernel.macho candidates:', [str(k) for k in ks])
+          assert ks, 'no kernel.macho found in out dir'
+          matched = 0
+          for k in ks:
+              b = k.read_bytes()
+              if want.encode('ascii') in b and b'558C5113-56BA-4D84-A26E-FFE044289553' not in b:
+                  matched += 1
+              print('checked', k, 'has_want_uuid=', want.encode('ascii') in b)
+          assert matched >= 1, 'no kernel.macho contains target Data UUID'
+          print('Data UUID binding verification PASSED')
+          PY
       - name: images
         uses: actions/upload-artifact@v4
         with:
