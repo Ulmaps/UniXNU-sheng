@@ -367,9 +367,9 @@ jobs:
           grep -c "QBT_LE_DLE_FALLBACK_NS" "$GITHUB_WORKSPACE/device/drivers/QcaBluetooth/src/qbt_core.c"
           # NEVER create a new Data seed for an existing installation:
           # bind directly to the preserved original Data seed (UUID E95B4256-91C2-48B8-B513-FCB675C7B952)
-          args+=("--data-ramdisk" "$GITHUB_WORKSPACE/assets/data_seed_orig.img")
-          echo "Binding kernel to original Data seed: $GITHUB_WORKSPACE/assets/data_seed_orig.img"
-          echo "06dcf8a4e12c29adc42ddf834b12c58285133b5f0f90396c43db2e5cd85bc587  $GITHUB_WORKSPACE/assets/data_seed_orig.img" | shasum -a 256 -c -
+          args+=("--data-ramdisk" "$GITHUB_WORKSPACE/device/assets/data_seed_orig.img")
+          echo "Binding kernel to original Data seed: $GITHUB_WORKSPACE/device/assets/data_seed_orig.img"
+          echo "06dcf8a4e12c29adc42ddf834b12c58285133b5f0f90396c43db2e5cd85bc587  $GITHUB_WORKSPACE/device/assets/data_seed_orig.img" | shasum -a 256 -c -
           scripts/package.sh "${args[@]}"
 
       - uses: actions/cache/save@v4
